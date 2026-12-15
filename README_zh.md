@@ -112,7 +112,7 @@ scripts/train_scratch.sh
 
 共同設定：每張 GPU batch size 8、共 3 張 GPU，seed 42，不做影像增強，KL 權重 10，chunk size 100。紀錄檔寫在每個訓練資料夾旁（`<run>.log`）。M3 和 M4 訓練用的 431 集列在 `train_data/act_nodwell_ft75k.episodes`。
 
-合併支援任意數量的 worker：`scripts/merge_collected.sh` 與 `finetune_after_collect.sh` 會自動找出所有存在的 `<名稱>_w0`、`_w1`…（我們測過 1 個和 3 個 worker）。如果你自己收了 `nodwell_v3`，M3 的腳本會自己挑集數（排除停頓過長的），所以集數可能不是 431。`train_scratch.sh`（M4）讀的是 M3 訓練時寫出的集數清單（`outputs/train/act_nodwell_ft75k.episodes`），所以請先跑 M3；沒有這個檔案時會用全部集數訓練。要用我們下載的 `nodwell_v3` 重現完全相同的 M4，請先複製我們的清單：`cp train_data/act_nodwell_ft75k.episodes outputs/train/`。
+M3 的腳本在品質檢查時，如果剩下的集數少於 300 就會停下來。收得比較少的話，請調低下限，例如 `MIN_EPS=100 scripts/finetune_after_collect.sh`。合併支援任意數量的 worker：`scripts/merge_collected.sh` 與 `finetune_after_collect.sh` 會自動找出所有存在的 `<名稱>_w0`、`_w1`…（我們測過 1 個和 3 個 worker）。如果你自己收了 `nodwell_v3`，M3 的腳本會自己挑集數（排除停頓過長的），所以集數可能不是 431。`train_scratch.sh`（M4）讀的是 M3 訓練時寫出的集數清單（`outputs/train/act_nodwell_ft75k.episodes`），所以請先跑 M3；沒有這個檔案時會用全部集數訓練。要用我們下載的 `nodwell_v3` 重現完全相同的 M4，請先複製我們的清單：`cp train_data/act_nodwell_ft75k.episodes outputs/train/`。
 
 ### B3. 用課程工具驗證資料（general shell）
 
