@@ -70,8 +70,11 @@ Keep one GPU free for your display if it is connected to one. With a different n
 All settings are inside the two scripts. Paste one command per dataset:
 
 ```bash
-scripts/collect_wide_v2.sh        # about 2085 episodes: 12 per inner cell, 20 on the outer ring
-scripts/collect_nodwell_v3.sh     # about 448 attempts: 3 per cell
+# about 2085 episodes: 12 per inner cell, 20 on the outer ring
+scripts/collect_wide_v2.sh
+
+# about 448 attempts: 3 per cell
+scripts/collect_nodwell_v3.sh
 ```
 
 - One background worker runs on each GPU in `GPUS` (see B0).
@@ -86,16 +89,20 @@ scripts/collect_nodwell_v3.sh     # about 448 attempts: 3 per cell
 Run in this order; M2 and M3 start from the M1 checkpoint.
 
 ```bash
-scripts/merge_collected.sh toyblocks_wide_v2      # join the per-worker datasets into one
-scripts/train_base.sh                             # M1: wide_v2 from scratch (we use its 75k-step checkpoint)
+# Join the per-worker datasets of wide_v2 into one
+scripts/merge_collected.sh toyblocks_wide_v2
 
-# M3: merges nodwell_v3, drops episodes with a still period over 1 s (431 left), then finetunes M1-75k for 40k steps
+# M1: wide_v2 from scratch (we use its 75k-step checkpoint)
+scripts/train_base.sh
+
+# M3: merge nodwell_v3, drop episodes with a still period over 1 s (431 left), finetune M1-75k for 40k steps
 SKIP_WAIT=1 SKIP_FULL_CHECK=1 scripts/finetune_after_collect.sh
 
 # M2 (control): the same finetune, on wide_v2
 NAME=toyblocks_wide_v2 SRC=toyblocks_wide_v2 RUN=outputs/train/act_wide_ft75k_ctrl scripts/finetune_after_collect.sh
 
-scripts/train_scratch.sh                          # M4: nodwell_v3 from scratch, 115k steps
+# M4: nodwell_v3 from scratch, 115k steps
+scripts/train_scratch.sh
 ```
 
 | Model | What | Result folder | Learning rate |

@@ -68,8 +68,11 @@ export GPUS="0 1"        # 兩張 GPU；收集每張卡一個 worker，訓練會
 所有設定都寫在兩個腳本裡，每個資料集貼一行指令即可：
 
 ```bash
-scripts/collect_wide_v2.sh        # 約 2085 集：內側每格 12 集，外圈 20 集
-scripts/collect_nodwell_v3.sh     # 約 448 次嘗試：每格 3 集
+# 約 2085 集：內側每格 12 集，外圈 20 集
+scripts/collect_wide_v2.sh
+
+# 約 448 次嘗試：每格 3 集
+scripts/collect_nodwell_v3.sh
 ```
 
 - `GPUS` 裡的每張 GPU 各跑一個背景 worker（見 B0）。
@@ -84,8 +87,11 @@ scripts/collect_nodwell_v3.sh     # 約 448 次嘗試：每格 3 集
 請照順序執行；M2 和 M3 以 M1 的 checkpoint 為起點。
 
 ```bash
-scripts/merge_collected.sh toyblocks_wide_v2      # 把各 worker 的資料集合併成一個
-scripts/train_base.sh                             # M1：wide_v2 從零訓練（使用它的 75k 步 checkpoint）
+# 把 wide_v2 各 worker 的資料集合併成一個
+scripts/merge_collected.sh toyblocks_wide_v2
+
+# M1：wide_v2 從零訓練（使用它的 75k 步 checkpoint）
+scripts/train_base.sh
 
 # M3：合併 nodwell_v3，排除停頓超過 1 秒的集數（剩 431 集），再用 M1-75k 微調 40k 步
 SKIP_WAIT=1 SKIP_FULL_CHECK=1 scripts/finetune_after_collect.sh
@@ -93,7 +99,8 @@ SKIP_WAIT=1 SKIP_FULL_CHECK=1 scripts/finetune_after_collect.sh
 # M2（對照組）：同樣的微調，但用 wide_v2
 NAME=toyblocks_wide_v2 SRC=toyblocks_wide_v2 RUN=outputs/train/act_wide_ft75k_ctrl scripts/finetune_after_collect.sh
 
-scripts/train_scratch.sh                          # M4：nodwell_v3 從零訓練，115k 步
+# M4：nodwell_v3 從零訓練，115k 步
+scripts/train_scratch.sh
 ```
 
 | 模型 | 內容 | 輸出資料夾 | 學習率 |
