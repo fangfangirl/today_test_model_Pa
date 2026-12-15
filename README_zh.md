@@ -105,6 +105,8 @@ scripts/train_scratch.sh                          # M4：nodwell_v3 從零訓練
 
 共同設定：每張 GPU batch size 8、共 3 張 GPU，seed 42，不做影像增強，KL 權重 10，chunk size 100。紀錄檔寫在每個訓練資料夾旁（`<run>.log`）。M3 和 M4 訓練用的 431 集列在 `train_data/act_nodwell_ft75k.episodes`。
 
+合併支援任意數量的 worker：`scripts/merge_collected.sh` 與 `finetune_after_collect.sh` 會自動找出所有存在的 `<名稱>_w0`、`_w1`…（我們測過 1 個和 3 個 worker）。如果你自己收了 `nodwell_v3`，M3 的腳本會自己挑集數（排除停頓過長的），所以集數可能不是 431。`train_scratch.sh`（M4）讀的是我們那份 431 集的編號；用自己的資料時，請先把該腳本裡的 `--dataset.episodes=...` 參數刪掉。
+
 ### B3. 用課程工具驗證資料（general shell）
 
 ```bash

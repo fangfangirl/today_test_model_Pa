@@ -7,7 +7,7 @@ set -u
 cd "$(dirname "$0")/.." || exit 1
 
 NAME=${NAME:-toyblocks_nodwell_v3}
-SRC=${SRC:-"${NAME}_w0 ${NAME}_w1 ${NAME}_w2 ${NAME}_w3 ${NAME}_w4 ${NAME}_w5"}
+SRC=${SRC:-$(cd "${HF_LEROBOT_HOME:-$PWD/datasets}/fangfang777" 2>/dev/null && ls -d ${NAME}_w[0-9]* 2>/dev/null | sort -V | tr "\n" " ")}   # every per-worker dataset found, however many workers were used
 RUN=${RUN:-outputs/train/act_nodwell_ft75k}
 BASE_CK=outputs/train/act_wide_v2_base/checkpoints/075000/pretrained_model
 BASE_EVAL=outputs/eval_act_wide_v2
