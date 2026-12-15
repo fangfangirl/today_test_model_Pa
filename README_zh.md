@@ -52,6 +52,17 @@ python scripts/rollout.py --task eval/toy_blocks_collection_eval.py --policy_typ
 
 ## Part B. 完整重現
 
+### B0. 先設定你的 GPU
+
+收集、訓練、評估的腳本都讀同一個變數 `GPUS`，內容是 GPU 編號清單（用 `nvidia-smi` 查看）。預設是 `"0 1 3"`（我們用的 GPU）。在 Part B 的每個 shell 開始前，先設定一次：
+
+```bash
+export GPUS="0"          # 只有一張 GPU
+export GPUS="0 1"        # 兩張 GPU；收集每張卡一個 worker，訓練會用到全部
+```
+
+如果有 GPU 接螢幕，請留一張給顯示。GPU 數量不同時，收集只是速度不同；訓練是每張 GPU batch size 8，所以總 batch size 是 8 × GPU 數量，結果可能和我們的略有差異。
+
 ### B1. 收集資料（simulator shell）
 
 所有設定都寫在兩個腳本裡，每個資料集貼一行指令即可：
@@ -61,7 +72,7 @@ scripts/collect_wide_v2.sh        # 約 2085 集：內側每格 12 集，外圈 
 scripts/collect_nodwell_v3.sh     # 約 448 次嘗試：每格 3 集
 ```
 
-- 預設用 GPU 0、1、3，每張卡一個背景 worker。想指定別的 GPU：`GPUS="0 1 2" scripts/collect_wide_v2.sh`。
+- `GPUS` 裡的每張 GPU 各跑一個背景 worker（見 B0）。
 - 指令會立刻返回，worker 在背景繼續跑，每一格收滿後自動停止。需要很多小時（`wide_v2` 要好幾天）。
 - 每個 worker 存自己的資料集：`datasets/fangfang777/toyblocks_wide_v2_w0`、`_w1`…
 - 查看進度：`grep -a '[balance]' outputs/collect/w*/*.log | tail`。

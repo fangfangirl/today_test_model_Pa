@@ -61,5 +61,5 @@ PY
         echo "$(date '+%m-%d %H:%M') GPU$1 $name exit=$? 成功/集數=$(episodes $d)"
     done < <(jobs | grep -E "${ONLY:-.}")
 }
-i=0; for g in 0 1 3; do (sleep $i; worker $g) & i=$((i + 7)); done  # 錯開啟動，避免 rollout 紀錄檔撞名
+i=0; for g in ${GPUS:-0 1 3}; do (sleep $i; worker $g) & i=$((i + 7)); done  # 錯開啟動，避免 rollout 紀錄檔撞名
 wait; echo ALL_DONE

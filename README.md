@@ -54,6 +54,17 @@ The downloaded `config.json` is already set to temporal ensemble, so nothing nee
 
 ## Part B. Reproduce everything
 
+### B0. Choose your GPUs (do this first)
+
+Every collection, training and evaluation script reads the variable `GPUS`, a list of GPU indices (`nvidia-smi` shows them). The default is `"0 1 3"` (the GPUs we used). Set it once in each shell before running anything in Part B:
+
+```bash
+export GPUS="0"          # one GPU
+export GPUS="0 1"        # two GPUs; collection starts one worker per GPU, training uses all of them
+```
+
+Keep one GPU free for your display if it is connected to one. With a different number of GPUs, collection only changes in speed. Training uses batch size 8 per GPU, so the total batch size is 8 x (number of GPUs) and results can differ a little from ours.
+
 ### B1. Collect data (simulator shell)
 
 All settings are inside the two scripts. Paste one command per dataset:
@@ -63,7 +74,7 @@ scripts/collect_wide_v2.sh        # about 2085 episodes: 12 per inner cell, 20 o
 scripts/collect_nodwell_v3.sh     # about 448 attempts: 3 per cell
 ```
 
-- Default GPUs are 0, 1 and 3, one background worker each. Choose your own with `GPUS="0 1 2" scripts/collect_wide_v2.sh`.
+- One background worker runs on each GPU in `GPUS` (see B0).
 - The command returns at once; the workers keep running and stop by themselves when every cell is full. This takes many hours (days for `wide_v2`).
 - Each worker saves its own dataset: `datasets/fangfang777/toyblocks_wide_v2_w0`, `_w1`, ...
 - Progress: `grep -a '[balance]' outputs/collect/w*/*.log | tail`.
