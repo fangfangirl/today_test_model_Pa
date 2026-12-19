@@ -21,8 +21,8 @@ from leisaac.datagen.state_machine.base import StateMachineBase
 # ---------------------------------------------------------------------------
 # Module-level constants
 # ---------------------------------------------------------------------------
-# Picking order: blue, red, green (a failed pick of the first block ends the episode for a policy).
-_OBJECT_NAMES = ("blue_block", "red_block", "green_block")
+# Picking order: green, blue, red (a failed pick of the first block ends the episode for a policy).
+_OBJECT_NAMES = ("green_block", "blue_block", "red_block")
 _STORAGE_BOX_NAME = "storage_box"
 _EE_BODY_NAME = "panda_hand"
 _FRANKA_ARM_JOINT_NAMES = (
@@ -177,7 +177,7 @@ def _find_body_index(robot, body_name: str) -> int:
 class ToyBlocksCollectionStateMachine(StateMachineBase):
     """Scripted Franka policy for collecting toy blocks into a storage box.
 
-    Picks up blue_block, red_block, and green_block sequentially and places
+    Picks up green_block, blue_block, and red_block sequentially and places
     each into the storage_box.  Each object goes through 7 phases:
 
     0. Move above object

@@ -2,7 +2,7 @@
 # Record toy blocks demonstrations in chunks, restarting the simulator between chunks to free memory.
 #
 #   scripts/datagen/collect_toyblocks.sh [REPO_ID] [TARGET_EPISODES] [ATTEMPTS_PER_CHUNK]
-#   scripts/datagen/collect_toyblocks.sh fangfang777/toyblocks_wide_v1 300 50
+#   scripts/datagen/collect_toyblocks.sh toyblocks_nodwell_v4 300 50
 #
 #   scripts/datagen/collect_toyblocks.sh stop     # finish cleanly; the episode in progress is dropped
 #

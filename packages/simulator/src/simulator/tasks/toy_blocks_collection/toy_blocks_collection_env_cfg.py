@@ -215,14 +215,14 @@ class ToyBlocksCollectionEnvCfg(SingleArmFrankaTaskEnvCfg):
             random_options=[
                 # All block origins share one area, x 3.21-3.60 and y 0.64-1.05 (values are offsets from init_state.pos).
                 # Left: the storage box ends at about x 3.11 and the blue cylinder reaches 7.2 cm toward -x of its
-                # origin. Bottom: closer to the base the arm's elbow joint hits its limit. Origins stay 10 cm apart.
+                # origin. Bottom: closer to the base the arm's elbow joint hits its limit. Origins stay 6 cm apart.
                 randomize_objects_apart(
                     pose_ranges={
                         "green_block": {"x": (-0.04, 0.35), "y": (-0.31, 0.10), "z": (0.0, 0.0)},
                         "blue_block": {"x": (-0.19, 0.20), "y": (-0.16, 0.25), "z": (0.0, 0.0)},
                         "red_block": {"x": (-0.29, 0.10), "y": (-0.26, 0.15), "z": (0.0, 0.0)},
                     },
-                    min_distance=0.10,
+                    min_distance=0.06,
                     max_retries=20,
                 ),
                 # The scene's RectLight, the light the evaluation files randomize. Choose the ranges your data

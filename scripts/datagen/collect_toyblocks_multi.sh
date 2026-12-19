@@ -6,8 +6,8 @@
 # cell reached its target.
 #
 #   scripts/datagen/collect_toyblocks_multi.sh REPO_ID [GPUS] [BASE_TARGET] [EDGE_TARGET]
-#   scripts/datagen/collect_toyblocks_multi.sh fangfang777/toyblocks_wide_v2 "1 2 3" 12 20
-#   scripts/datagen/collect_toyblocks_multi.sh fangfang777/toyblocks_wide_v2 "1 1 2 2 3 3" 12 20
+#   scripts/datagen/collect_toyblocks_multi.sh toyblocks_nodwell_v4 "0 1" 5 7
+#   scripts/datagen/collect_toyblocks_multi.sh toyblocks_nodwell_v4 "0 1" 5 7
 #
 #   MULTI_EXTRA="--num_envs 2" scripts/datagen/collect_toyblocks_multi.sh ...   # several envs inside each worker (see HANDOFF_COLLECTION.md)
 #   scripts/datagen/collect_toyblocks_multi.sh stop     # finish cleanly (about a minute)
