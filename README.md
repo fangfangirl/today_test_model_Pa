@@ -29,6 +29,17 @@ Two terminals are used, as in the course repository. Open each from the reposito
 
 The experiments ran on Linux with two NVIDIA RTX 3090 24 GB GPUs.
 
+Before installing, make sure these tools are available. Nothing below runs without them:
+
+```bash
+uv --version
+make --version
+ffmpeg -version
+nvidia-smi
+```
+
+Then:
+
 ```bash
 git clone https://github.com/fangfangirl/toyblocks_select.git && cd toyblocks_select
 git submodule update --init          # Isaac Lab
@@ -50,8 +61,8 @@ More details (Docker, troubleshooting) are in `docs/getting_started.md`.
 Download M5 and run the official public scenario for 20 episodes.
 
 ```bash
-hf download jimmy0214/act_nodwell_v4_scratch_72000_bs16x2 --local-dir checkpoints/M5
-OUT=outputs/eval_m5_downloaded SCENARIOS=public scripts/eval_m5.sh checkpoints/M5
+hf download jimmy0214/act_nodwell_v4_scratch_72000_bs16x2 --include "checkpoints/072000/pretrained_model/*" --local-dir checkpoints/M5
+OUT=outputs/eval_m5_downloaded SCENARIOS=public scripts/eval_m5.sh checkpoints/M5/checkpoints/072000/pretrained_model
 ```
 
 ## Part B. Reproduce M5 and the `nodwell_v4` dataset
@@ -140,6 +151,12 @@ scripts/eval_m5.sh
 The script evaluates the final checkpoint (`checkpoints/072000`) with temporal ensemble (the checkpoint's `config.json` must have `"n_action_steps": 1` and `"temporal_ensemble_coeff": 0.01`; the M5 checkpoint and the checkpoints written by `train_act_v4.sh` both do, otherwise the script stops). It runs the official public scenario and 20 scenarios of our own, one after another on one GPU (`GPU=0` by default), all with seed 42. Videos, `analysis.csv` and a log of every scenario are written to `outputs/eval_m5/<scenario>`, and the table to `outputs/eval_m5/RESULT.md`. The 48-episode scenarios take about 2 hours each on one GPU. Finished scenarios are skipped when you run the script again.
 
 Options (environment variables): `SCENARIOS="public full_space"` runs only those scenarios (the table then goes to `RESULT_partial.md`), `ROUNDS=5` sets the number of episodes of every scenario to 5 for a quick check, and `OUT=<folder>` changes the output folder (use a new folder when you evaluate a different checkpoint, otherwise finished scenarios of the old one are reused).
+
+To evaluate another checkpoint (for example the downloaded M5 of Part A), give the folder with its `config.json` as the first argument and use a new `OUT` folder. A quick check with 2 episodes per scenario:
+
+```bash
+ROUNDS=2 OUT=outputs/eval_m5_downloaded scripts/eval_m5.sh checkpoints/M5/checkpoints/072000/pretrained_model
+```
 
 **Our own scenarios.** `eval/toy_blocks_scenarios_eval.py` defines 21 scenarios: the public one, `public`, and 20 of our own. Choose one with `SCENARIO=<name>` and switch the task file; `scripts/eval_m5.sh` does this for you:
 

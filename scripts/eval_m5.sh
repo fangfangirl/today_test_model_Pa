@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Evaluate one M5 checkpoint with temporal ensemble, one scenario after another on one GPU.
-#   scripts/eval_m5.sh [CKPT_DIR]   (default: the 072000 checkpoint of scripts/train_act_v4.sh; a downloaded folder such as checkpoints/M5 also works)
+#   scripts/eval_m5.sh [CKPT_DIR]   (default: the 072000 checkpoint of scripts/train_act_v4.sh; a downloaded one such as checkpoints/M5/checkpoints/072000/pretrained_model also works)
 # CKPT_DIR/config.json must already have "n_action_steps": 1 and "temporal_ensemble_coeff": 0.01 (the M5 checkpoint and the output of train_act_v4.sh do); otherwise the script prints what to set and exits.
-# Env: GPU=0  OUT=outputs/eval_m5 (a different checkpoint needs a different OUT, e.g. `OUT=outputs/eval_m5_downloaded scripts/eval_m5.sh checkpoints/M5`, otherwise finished scenarios of the old checkpoint are reused)
+# Env: GPU=0  OUT=outputs/eval_m5 (a different checkpoint needs a different OUT, e.g. `OUT=outputs/eval_m5_downloaded scripts/eval_m5.sh checkpoints/M5/checkpoints/072000/pretrained_model`, otherwise finished scenarios of the old checkpoint are reused)
 #    SCENARIOS="public full_space" (subset)  ROUNDS=<n> (override the episode count of every scenario, e.g. for a quick check)
 # Run in the simulator shell.  The 48-episode scenarios take about 2 h each on one GPU.
 # Results: "$OUT"/<scenario>/videos/analysis.csv, "$OUT"/RESULT.md ("$OUT"/RESULT_partial.md when SCENARIOS or ROUNDS is set)

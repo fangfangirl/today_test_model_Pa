@@ -29,6 +29,17 @@
 
 實驗運行於 Linux 環境，使用兩張 NVIDIA RTX 3090 24 GB 顯卡。
 
+安裝前請先確認下列工具都可用，否則後續指令都無法運行：
+
+```bash
+uv --version
+make --version
+ffmpeg -version
+nvidia-smi
+```
+
+接著執行：
+
 ```bash
 git clone https://github.com/fangfangirl/toyblocks_select.git && cd toyblocks_select
 git submodule update --init          # Isaac Lab
@@ -50,8 +61,8 @@ make launch-sim                      # simulator shell：收資料、評估
 下載 M5，在官方公開情境跑 20 集。
 
 ```bash
-hf download jimmy0214/act_nodwell_v4_scratch_72000_bs16x2 --local-dir checkpoints/M5
-OUT=outputs/eval_m5_downloaded SCENARIOS=public scripts/eval_m5.sh checkpoints/M5
+hf download jimmy0214/act_nodwell_v4_scratch_72000_bs16x2 --include "checkpoints/072000/pretrained_model/*" --local-dir checkpoints/M5
+OUT=outputs/eval_m5_downloaded SCENARIOS=public scripts/eval_m5.sh checkpoints/M5/checkpoints/072000/pretrained_model
 ```
 
 ## Part B. 重現 M5 與 `nodwell_v4` 資料集
@@ -140,6 +151,12 @@ scripts/eval_m5.sh
 腳本用 temporal ensemble 評估最終 checkpoint（`checkpoints/072000`；checkpoint 的 `config.json` 必須是 `"n_action_steps": 1`、`"temporal_ensemble_coeff": 0.01`，M5 與 `train_act_v4.sh` 存下的 checkpoint 都是，否則腳本會停止）：在同一張 GPU（預設 `GPU=0`）上依序跑官方公開情境與 20 個我們自訂的情境，全部 seed 42。每個情境的影片、`analysis.csv` 與紀錄寫到 `outputs/eval_m5/<情境名>`，表格寫到 `outputs/eval_m5/RESULT.md`。48 集的情境每個在一張 GPU 上約 2 小時。再次執行時，已完成的情境會被跳過。
 
 可用的選項（環境變數）：`SCENARIOS="public full_space"` 只跑指定的情境（表格改寫到 `RESULT_partial.md`）、`ROUNDS=5` 把每個情境的集數都改成 5 集做快速檢查、`OUT=<資料夾>` 更換輸出資料夾（評估不同的 checkpoint 時請換新資料夾，否則會沿用舊 checkpoint 已完成的結果）。
+
+要評估其他 checkpoint（例如 Part A 下載的 M5），請把含有 `config.json` 的資料夾當作第一個參數，並換一個新的 `OUT` 資料夾。以下是每個情境只跑 2 集的快速檢查：
+
+```bash
+ROUNDS=2 OUT=outputs/eval_m5_downloaded scripts/eval_m5.sh checkpoints/M5/checkpoints/072000/pretrained_model
+```
 
 **我們自訂的情境。** `eval/toy_blocks_scenarios_eval.py` 定義了 21 個情境：公開情境 `public` 與 20 個我們自訂的。用 `SCENARIO=<名稱>` 選擇並換掉任務檔；`scripts/eval_m5.sh` 會自動處理：
 
