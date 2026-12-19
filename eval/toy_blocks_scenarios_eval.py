@@ -3,6 +3,7 @@ import os
 
 import gymnasium as gym
 import isaaclab.sim as sim_utils
+import isaaclab.utils.math as math_utils
 import torch
 from isaaclab.assets import AssetBaseCfg, RigidObject, RigidObjectCfg
 from isaaclab.managers import SceneEntityCfg
@@ -21,7 +22,9 @@ from simulator.utils.domain_randomization import (
     randomize_light_conditions,
     choose_object_reference_forms,
     randomize_objects_apart,
-    reset_objects_apart,
+    _episode_torch_sample,
+    _is_explicit_rollout_reset,
+    _rollout_episode_id,
 )
 from simulator.tasks.template.single_arm_franka_cfg import (
     SingleArmFrankaObservationsCfg,
@@ -54,6 +57,8 @@ SCENARIOS = {
     "full_space":   dict(box=((3.21, 3.60), (0.64, 1.05)), yaw=0.0, min_dist=0.08, intensity=(2500.0, 8000.0), ct=(3000.0, 6500.0)),
     # 對照組：老師的位置與光線，只差積木最近間距
     "near_8_10":    dict(pos=0.03, yaw=0.0, min_dist=0.08, max_dist=0.10, intensity=(2500.0, 8000.0), ct=(3000.0, 6500.0)),
+    # 最近兩積木間距落在 6~8 公分
+    "near_6_8":     dict(pos=0.03, yaw=0.0, min_dist=0.06, max_dist=0.08, intensity=(2500.0, 8000.0), ct=(3000.0, 6500.0)),
     "far_10":       dict(pos=0.03, yaw=0.0, min_dist=0.10, intensity=(2500.0, 8000.0), ct=(3000.0, 6500.0)),
     "hard_combo":   dict(pos=0.12, yaw=0.15, min_dist=0.10, intensity=(1500.0, 2500.0), ct=(2000.0, 3000.0)),
     # --- 極端 / 超出訓練範圍 ---
@@ -69,14 +74,47 @@ SCENARIOS = {
 
 
 def reset_objects_near(env, env_ids, pose_ranges, min_distance, max_distance, max_retries):
-    """重抽到三個積木的最近間距落在 [min_distance, max_distance) 為止。"""
-    for _ in range(1000):
-        reset_objects_apart(env, env_ids, pose_ranges, min_distance, max_retries)
-        xy = torch.stack([env.scene[n].data.root_pos_w[env_ids, :2] for n in pose_ranges], dim=1)
-        nearest = (torch.cdist(xy, xy) + torch.eye(len(pose_ranges), device=env.device) * 10).amin(dim=(1, 2))
-        if ((nearest >= min_distance) & (nearest < max_distance)).all():
-            return
-    print("[near] 抽不到符合間距的擺法，使用最後一次", flush=True)
+    """逐 env 拒絕取樣，直到三個積木的最近間距落在 [min_distance, max_distance)。max_retries = 最多嘗試次數。"""
+    names = list(pose_ranges)
+    device = env.device
+    ranges = {n: torch.tensor([pose_ranges[n].get(k, (0.0, 0.0)) for k in ("x", "y", "z", "roll", "pitch", "yaw")], device=device) for n in names}
+    defaults = {n: env.scene[n].data.default_root_state[env_ids].clone() for n in names}
+    rollout_ids = [_rollout_episode_id(env, int(i)) for i in env_ids.tolist()]
+    stored = getattr(env, "_rollout_object_offsets", {})
+    replay = rollout_ids and rollout_ids[0] is not None and not _is_explicit_rollout_reset(env)
+
+    if replay:
+        offsets = {n: stored[n][env_ids] for n in names}
+    else:
+        rows = []
+        for row, episode_id in enumerate(rollout_ids):
+            for k in range(max_retries):
+                off = {}
+                for n in names:
+                    lo, hi = ranges[n][:, 0], ranges[n][:, 1]
+                    off[n] = (math_utils.sample_uniform(lo, hi, (1, 6), device=device)[0] if episode_id is None
+                              else _episode_torch_sample(env, f"object:{n}:near:{k}", episode_id, lo, hi))
+                xy = torch.stack([defaults[n][row, :2] + off[n][:2] for n in names])
+                d = torch.cdist(xy, xy) + torch.eye(len(names), device=device) * 10
+                if min_distance <= d.min() < max_distance:
+                    break
+            else:
+                print("[near] 抽不到符合間距的擺法，使用最後一次", flush=True)
+            rows.append(off)
+        offsets = {n: torch.stack([r[n] for r in rows]) for n in names}
+
+    for n in names:
+        asset, root, o = env.scene[n], defaults[n], offsets[n]
+        pos = root[:, 0:3] + env.scene.env_origins[env_ids] + o[:, 0:3]
+        quat = math_utils.quat_mul(root[:, 3:7], math_utils.quat_from_euler_xyz(o[:, 3], o[:, 4], o[:, 5]))
+        asset.write_root_pose_to_sim(torch.cat([pos, quat], dim=-1), env_ids=env_ids)
+        asset.write_root_velocity_to_sim(root[:, 7:13], env_ids=env_ids)
+    if rollout_ids and rollout_ids[0] is not None and not replay:
+        if not stored:
+            stored = {n: torch.zeros((env.num_envs, 6), device=device) for n in names}
+        for n in names:
+            stored[n][env_ids] = offsets[n]
+        env._rollout_object_offsets = stored
 
 
 @configclass
@@ -258,7 +296,7 @@ class ToyBlocksCollectionEvalEnvCfg(SingleArmFrankaTaskEnvCfg):
         ranges = {n: rng(n) for n in ("green_block", "blue_block", "red_block")}
         if "max_dist" in sc:
             placement = EventTerm(func=reset_objects_near, mode="reset", params=dict(
-                pose_ranges=ranges, min_distance=sc["min_dist"], max_distance=sc["max_dist"], max_retries=5))
+                pose_ranges=ranges, min_distance=sc["min_dist"], max_distance=sc["max_dist"], max_retries=2000))
         else:
             placement = randomize_objects_apart(pose_ranges=ranges, min_distance=sc["min_dist"])
         domain_randomization(
